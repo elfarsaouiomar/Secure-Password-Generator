@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Password Generator - Free Online Tool</title>
+  <meta name="description" content="Generate strong, secure passwords online for free. Customize length, uppercase, lowercase, numbers, and symbols. Protect your accounts today!">
+  <script src="https://unpkg.com/alpinejs@3.15.5/dist/cdn.min.js" defer></script>
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-900 flex items-center justify-center min-h-screen p-4">
+
+  <main class="w-full max-w-md">
+    <section x-data="passwordGenerator()" class="bg-white shadow-lg rounded-2xl p-6 space-y-4">
+
+      <h1 class="text-2xl font-bold text-center">Secure Password Generator</h1>
+      <p class="text-sm text-gray-500 text-center">Generate strong passwords for free. Customize your password length and character types to keep your accounts safe.</p>
+
+      <div class="space-y-2">
+        <label class="block font-medium">Password Length</label>
+        <input type="number" x-model="length" min="4" max="250" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div class="space-y-1">
+        <label class="flex items-center space-x-2"><input type="checkbox" x-model="lowercase" class="form-checkbox"> <span>Include Lowercase</span></label>
+        <label class="flex items-center space-x-2"><input type="checkbox" x-model="uppercase" class="form-checkbox"> <span>Include Uppercase</span></label>
+        <label class="flex items-center space-x-2"><input type="checkbox" x-model="numbers" class="form-checkbox"> <span>Include Numbers</span></label>
+        <label class="flex items-center space-x-2"><input type="checkbox" x-model="symbols" class="form-checkbox"> <span>Include Symbols</span></label>
+      </div>
+
+      <button @click="generate()" class="w-full bg-indigo-600 text-white rounded-xl py-2 font-semibold hover:bg-indigo-700 transition">Generate Password</button>
+
+      <input type="text" x-model="password" readonly class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-mono">
+
+      <button @click="copy()" x-text="copyText" class="w-full bg-gray-100 text-gray-800 rounded-xl py-2 font-semibold hover:bg-gray-200 transition"></button>
+
+      <p class="text-xs text-gray-400 text-center mt-2">Use this free online password generator to create strong, secure passwords for your accounts. No installation required.</p>
+
+    </section>
+  </main>
+
+<script>
+function passwordGenerator() {
+  return {
+    length: 16,
+    lowercase: true,
+    uppercase: true,
+    numbers: true,
+    symbols: true,
+    password: "",
+    copyText: "Copy",
+
+    generate() {
+      let charset = "";
+      if (this.lowercase) charset += "abcdefghijklmnopqrstuvwxyz";
+      if (this.uppercase) charset += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (this.numbers) charset += "0123456789";
+      if (this.symbols) charset += "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+      if (!charset) {
+        this.password = "Select at least one option";
+        return;
+      }
+
+      const values = new Uint32Array(this.length);
+      crypto.getRandomValues(values);
+
+      this.password = Array.from(values)
+        .map(v => charset[v % charset.length])
+        .join("");
+
+      this.copyText = "Copy"; // reset button text
+    },
+
+    copy() {
+      if (!this.password) return;
+      navigator.clipboard.writeText(this.password);
+      this.copyText = "Copied!";
+      setTimeout(() => this.copyText = "Copy", 2000);
+    }
+  }
+}
+</script>
+
+</body>
+</html>
